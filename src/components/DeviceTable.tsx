@@ -16,12 +16,12 @@ export function DeviceTable({ devices }: DeviceTableProps) {
         setCopiedId((current) => (current === id ? null : current));
       }, 1500);
     } catch {
-      // Clipboard API ggf. blockiert
+      // Clipboard API may be unavailable
     }
   };
 
   if (devices.length === 0) {
-    return <p className="empty-state">Keine passenden Geräte gefunden.</p>;
+    return <p className="empty-state">No matching devices found.</p>;
   }
 
   return (
@@ -29,10 +29,9 @@ export function DeviceTable({ devices }: DeviceTableProps) {
       <table className="device-table">
         <thead>
           <tr>
-            <th>Gerät</th>
+            <th>Name</th>
             <th>Device ID</th>
             <th>Local Key</th>
-            <th>Fakten</th>
           </tr>
         </thead>
         <tbody>
@@ -44,7 +43,6 @@ export function DeviceTable({ devices }: DeviceTableProps) {
               <tr key={device.devId}>
                 <td>
                   <div className="device-name">{device.name}</div>
-                  {device.homeName && <div className="device-home">{device.homeName}</div>}
                 </td>
                 <td>
                   <div className="code-cell">
@@ -53,9 +51,9 @@ export function DeviceTable({ devices }: DeviceTableProps) {
                       type="button"
                       className="copy-btn"
                       onClick={() => void copyValue(devCopyKey, device.devId)}
-                      title="Device ID kopieren"
+                      title="Copy Device ID"
                     >
-                      {copiedId === devCopyKey ? 'Kopiert' : 'Copy'}
+                      {copiedId === devCopyKey ? 'Copied' : 'Copy'}
                     </button>
                   </div>
                 </td>
@@ -66,37 +64,10 @@ export function DeviceTable({ devices }: DeviceTableProps) {
                       type="button"
                       className="copy-btn"
                       onClick={() => void copyValue(keyCopyKey, device.localKey)}
-                      title="Local Key kopieren"
+                      title="Copy Local Key"
                     >
-                      {copiedId === keyCopyKey ? 'Kopiert' : 'Copy'}
+                      {copiedId === keyCopyKey ? 'Copied' : 'Copy'}
                     </button>
-                  </div>
-                </td>
-                <td>
-                  <div className="facts">
-                    {device.protocolVersion && (
-                      <span className="badge" title="Tuya Protokollversion">
-                        v{device.protocolVersion}
-                      </span>
-                    )}
-                    {device.category && (
-                      <span className="badge" title="Gerätekategorie">
-                        {device.category}
-                      </span>
-                    )}
-                    {device.firmwareVersion && (
-                      <span className="badge" title="Firmware-Version">
-                        FW {device.firmwareVersion}
-                      </span>
-                    )}
-                    {device.isOnline !== undefined && (
-                      <span
-                        className={`badge ${device.isOnline ? 'badge--online' : 'badge--offline'}`}
-                      >
-                        {device.isOnline ? 'Online' : 'Offline'}
-                      </span>
-                    )}
-                    {device.isShared && <span className="badge">Geteilt</span>}
                   </div>
                 </td>
               </tr>

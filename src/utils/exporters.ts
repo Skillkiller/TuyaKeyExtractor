@@ -1,29 +1,22 @@
 import type { TuyaDevice } from './tuyaParser';
 
 /**
- * Formatiert Geräte als simples, leicht parsbares Key-Value-Blockformat.
+ * Formats extracted devices into a minimal, easy-to-parse key-value block format.
  */
 export function formatDevicesAsTxt(devices: TuyaDevice[]): string {
   return devices
-    .map((device) => {
-      const lines = [
+    .map((device) =>
+      [
         `Name: ${device.name}`,
         `Device ID: ${device.devId}`,
         `Local Key: ${device.localKey}`,
-      ];
-
-      if (device.protocolVersion) lines.push(`Protocol: ${device.protocolVersion}`);
-      if (device.category) lines.push(`Category: ${device.category}`);
-      if (device.productId) lines.push(`Product ID: ${device.productId}`);
-      if (device.homeName) lines.push(`Home: ${device.homeName}`);
-
-      return lines.join('\n');
-    })
+      ].join('\n')
+    )
     .join('\n\n');
 }
 
 /**
- * Löst einen rein lokalen Browser-Download der extrahierten Geräte als .txt-Datei aus.
+ * Triggers a purely client-side download of the extracted devices as a .txt file.
  */
 export function downloadTxtFile(devices: TuyaDevice[], filename = 'tuya-keys.txt'): void {
   const content = formatDevicesAsTxt(devices);

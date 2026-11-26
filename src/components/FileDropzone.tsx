@@ -58,16 +58,16 @@ export function FileDropzone({ onFileLoaded, loadedFileName }: FileDropzoneProps
       <p className="dropzone__title">
         {loadedFileName ? (
           <>
-            Geladene Datei: <strong>{loadedFileName}</strong>
+            Loaded file: <strong>{loadedFileName}</strong>
           </>
         ) : (
           <>
-            <strong>preferences.xml</strong> hierher ziehen oder klicken zum Auswählen
+            Drop <strong>preferences.xml</strong> here or click to browse
           </>
         )}
       </p>
       <p className="dropzone__hint">
-        100 % lokale Verarbeitung im Browser – keine Daten verlassen deinen PC.
+        100% local processing in your browser — no data ever leaves your PC.
       </p>
     </div>
   );

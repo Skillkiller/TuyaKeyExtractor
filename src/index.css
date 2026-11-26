@@ -11,10 +11,6 @@
   --error-bg: #fef2f2;
   --error-text: #b91c1c;
   --error-border: #fecaca;
-  --online-bg: #dcfce7;
-  --online-text: #166534;
-  --offline-bg: #fee2e2;
-  --offline-text: #991b1b;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -30,10 +26,6 @@
     --error-bg: #450a0a;
     --error-text: #fca5a5;
     --error-border: #7f1d1d;
-    --online-bg: #052e16;
-    --online-text: #86efac;
-    --offline-bg: #450a0a;
-    --offline-text: #fca5a5;
   }
 }
 
@@ -50,7 +42,7 @@ body {
 }
 
 .container {
-  max-width: 1080px;
+  max-width: 960px;
   margin: 0 auto;
   padding: 2.5rem 1.25rem;
 }
@@ -217,11 +209,6 @@ body {
   font-weight: 600;
 }
 
-.device-home {
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
 .code-cell {
   display: flex;
   align-items: center;
@@ -248,32 +235,6 @@ body {
 
 .copy-btn:hover {
   background-color: var(--surface-alt);
-}
-
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
-.badge {
-  display: inline-block;
-  padding: 0.15rem 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  border-radius: 999px;
-  background-color: var(--surface-alt);
-  color: var(--text);
-}
-
-.badge--online {
-  background-color: var(--online-bg);
-  color: var(--online-text);
-}
-
-.badge--offline {
-  background-color: var(--offline-bg);
-  color: var(--offline-text);
 }
 
 .empty-state {

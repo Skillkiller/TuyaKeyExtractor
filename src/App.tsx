@@ -18,14 +18,14 @@ function App() {
       setSearch('');
 
       if (extracted.length === 0) {
-        setError('Die XML-Datei wurde gelesen, enthält aber keine Tuya-Geräte mit Local Key.');
+        setError('The XML file was parsed, but no Tuya devices with a Local Key were found.');
       } else {
         setError(null);
       }
     } catch (err) {
       setLoadedFileName(fileName);
       setDevices([]);
-      setError(err instanceof Error ? err.message : 'Unbekannter Fehler beim Parsen der Datei.');
+      setError(err instanceof Error ? err.message : 'Unknown error while parsing the file.');
     }
   };
 
@@ -41,9 +41,9 @@ function App() {
     if (!query) return devices;
 
     return devices.filter((device) =>
-      [device.name, device.devId, device.localKey, device.category, device.homeName]
-        .filter(Boolean)
-        .some((field) => field!.toLowerCase().includes(query))
+      [device.name, device.devId, device.localKey].some((field) =>
+        field.toLowerCase().includes(query)
+      )
     );
   }, [devices, search]);
 
@@ -52,7 +52,7 @@ function App() {
       <header className="header">
         <h1>Tuya Key Extractor</h1>
         <p className="subtitle">
-          Lokale Extraktion deiner Tuya Device IDs und Local Keys direkt im Browser.
+          Extract your Tuya Device IDs and Local Keys locally in your browser.
         </p>
       </header>
 
@@ -70,23 +70,23 @@ function App() {
             <input
               type="search"
               className="search-input"
-              placeholder="Geräte durchsuchen (Name, ID, Key, Kategorie)…"
+              placeholder="Search devices (Name, ID, Key)..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
             <div className="toolbar__actions">
               <span className="device-count">
-                {filteredDevices.length} / {devices.length} Geräte
+                {filteredDevices.length} / {devices.length} devices
               </span>
               <button
                 type="button"
                 className="btn btn--primary"
                 onClick={() => downloadTxtFile(filteredDevices)}
               >
-                Als .txt exportieren
+                Export .txt
               </button>
               <button type="button" className="btn btn--secondary" onClick={handleReset}>
-                Zurücksetzen
+                Reset
               </button>
             </div>
           </div>
