@@ -11,6 +11,9 @@
   --error-bg: #fef2f2;
   --error-text: #b91c1c;
   --error-border: #fecaca;
+  --success-bg: #16a34a;
+  --success-border: #15803d;
+  --success-text: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -26,6 +29,9 @@
     --error-bg: #450a0a;
     --error-text: #fca5a5;
     --error-border: #7f1d1d;
+    --success-bg: #15803d;
+    --success-border: #166534;
+    --success-text: #ffffff;
   }
 }
 
@@ -224,17 +230,27 @@ body {
 }
 
 .copy-btn {
+  min-width: 4.25rem;
   padding: 0.22rem 0.5rem;
   font-size: 0.75rem;
+  text-align: center;
   border: 1px solid var(--border);
   border-radius: 6px;
   background-color: var(--surface);
   color: var(--text);
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .copy-btn:hover {
   background-color: var(--surface-alt);
+}
+
+.copy-btn--copied,
+.copy-btn--copied:hover {
+  background-color: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
 }
 
 .empty-state {

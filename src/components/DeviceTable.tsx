@@ -49,7 +49,7 @@ export function DeviceTable({ devices }: DeviceTableProps) {
                     <code>{device.devId}</code>
                     <button
                       type="button"
-                      className="copy-btn"
+                      className={`copy-btn ${copiedId === devCopyKey ? 'copy-btn--copied' : ''}`}
                       onClick={() => void copyValue(devCopyKey, device.devId)}
                       title="Copy Device ID"
                     >
@@ -62,7 +62,7 @@ export function DeviceTable({ devices }: DeviceTableProps) {
                     <code>{device.localKey}</code>
                     <button
                       type="button"
-                      className="copy-btn"
+                      className={`copy-btn ${copiedId === keyCopyKey ? 'copy-btn--copied' : ''}`}
                       onClick={() => void copyValue(keyCopyKey, device.localKey)}
                       title="Copy Local Key"
                     >
