@@ -47,10 +47,18 @@ body {
   line-height: 1.5;
 }
 
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
 .container {
+  width: 100%;
   max-width: 960px;
   margin: 0 auto;
   padding: 2.5rem 1.25rem;
+  flex: 1;
 }
 
 .header {
@@ -257,4 +265,34 @@ body {
   text-align: center;
   color: var(--muted);
   padding: 2rem 1rem;
+}
+
+.footer {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.25rem 1.25rem 1.75rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.825rem;
+  color: var(--muted);
+}
+
+.footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.footer a:hover {
+  color: var(--text);
+}
+
+.footer code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
 }

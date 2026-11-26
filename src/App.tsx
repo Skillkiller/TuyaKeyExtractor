@@ -48,53 +48,73 @@ function App() {
   }, [devices, search]);
 
   return (
-    <main className="container">
-      <header className="header">
-        <h1>Tuya Key Extractor</h1>
-        <p className="subtitle">
-          Extract your Tuya Device IDs and Local Keys locally in your browser.
-        </p>
-      </header>
+    <div className="page">
+      <main className="container">
+        <header className="header">
+          <h1>Tuya Key Extractor</h1>
+          <p className="subtitle">
+            Extract your Tuya Device IDs and Local Keys locally in your browser.
+          </p>
+        </header>
 
-      <FileDropzone onFileLoaded={handleFileLoaded} loadedFileName={loadedFileName} />
+        <FileDropzone onFileLoaded={handleFileLoaded} loadedFileName={loadedFileName} />
 
-      {error && (
-        <div className="alert alert--error" role="alert">
-          {error}
-        </div>
-      )}
-
-      {devices.length > 0 && (
-        <section className="results">
-          <div className="toolbar">
-            <input
-              type="search"
-              className="search-input"
-              placeholder="Search devices (Name, ID, Key)..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            <div className="toolbar__actions">
-              <span className="device-count">
-                {filteredDevices.length} / {devices.length} devices
-              </span>
-              <button
-                type="button"
-                className="btn btn--primary"
-                onClick={() => downloadTxtFile(filteredDevices)}
-              >
-                Export .txt
-              </button>
-              <button type="button" className="btn btn--secondary" onClick={handleReset}>
-                Reset
-              </button>
-            </div>
+        {error && (
+          <div className="alert alert--error" role="alert">
+            {error}
           </div>
+        )}
 
-          <DeviceTable devices={filteredDevices} />
-        </section>
-      )}
-    </main>
+        {devices.length > 0 && (
+          <section className="results">
+            <div className="toolbar">
+              <input
+                type="search"
+                className="search-input"
+                placeholder="Search devices (Name, ID, Key)..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+              <div className="toolbar__actions">
+                <span className="device-count">
+                  {filteredDevices.length} / {devices.length} devices
+                </span>
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  onClick={() => downloadTxtFile(filteredDevices)}
+                >
+                  Export .txt
+                </button>
+                <button type="button" className="btn btn--secondary" onClick={handleReset}>
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <DeviceTable devices={filteredDevices} />
+          </section>
+        )}
+      </main>
+
+      <footer className="footer">
+        <span>Sebastian Espei</span>
+        <span aria-hidden="true">·</span>
+        <a
+          href="https://github.com/Skillkiller/TuyaKeyExtractor"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Source Code
+        </a>
+        <span aria-hidden="true">·</span>
+        <code>
+          {import.meta.env.DEV
+            ? `Dev (${__COMMIT_HASH__})`
+            : `v${__APP_VERSION__} (${__COMMIT_HASH__})`}
+        </code>
+      </footer>
+    </div>
   );
 }
 
