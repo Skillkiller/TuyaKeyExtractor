@@ -7,3 +7,5 @@ dist-ssr
 .env.*
 coverage
 example/
+playwright-report/
+test-results/

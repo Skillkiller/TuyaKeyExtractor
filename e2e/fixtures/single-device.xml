@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="common_personal_more_service_is_visiable" value="true" />
+    <int name="login_from" value="0" />
+    <string name="tempUnit">℃</string>
+    <string name="s_home_list">[{&quot;admin&quot;:true,&quot;gid&quot;:100000003,&quot;id&quot;:200000003,&quot;lat&quot;:0,&quot;lon&quot;:0,&quot;name&quot;:&quot;Studio&quot;,&quot;rooms&quot;:[]}]</string>
+    <string name="s_home_data100000003">{&quot;deviceRespBeen&quot;:[{&quot;activeTime&quot;:1700000100,&quot;devId&quot;:&quot;bf90000000000000000001&quot;,&quot;displayOrder&quot;:0,&quot;dps&quot;:{&quot;20&quot;:true},&quot;errorCode&quot;:0,&quot;iconUrl&quot;:&quot;&quot;,&quot;isShare&quot;:false,&quot;key&quot;:&quot;bf90000000000000000001&quot;,&quot;lat&quot;:&quot;0&quot;,&quot;localKey&quot;:&quot;s1nG!eKey#99xZ?(&quot;,&quot;lon&quot;:&quot;0&quot;,&quot;moduleMap&quot;:{&quot;wifi&quot;:{&quot;isOnline&quot;:true,&quot;pv&quot;:&quot;2.3&quot;,&quot;verSw&quot;:&quot;3.0.22&quot;}},&quot;name&quot;:&quot;Studio Desk Light&quot;,&quot;productId&quot;:&quot;prod_single_0001&quot;,&quot;timezoneId&quot;:&quot;Europe/Berlin&quot;,&quot;uuid&quot;:&quot;aaaabbbbccccdddd&quot;,&quot;virtual&quot;:false}],&quot;deviceRespShareList&quot;:[],&quot;homeResponseBean&quot;:{&quot;admin&quot;:true,&quot;gid&quot;:100000003,&quot;id&quot;:200000003,&quot;name&quot;:&quot;Studio&quot;},&quot;productBeen&quot;:[]}</string>
+</map>

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="common_personal_more_service_is_visiable" value="true" />
+    <int name="login_from" value="0" />
+    <string name="common_config_faq">https://example.invalid/faq.html</string>
+    <string name="tempUnit">℃</string>
+    <string name="s_home_list">[{&quot;admin&quot;:true,&quot;gid&quot;:100000002,&quot;id&quot;:200000002,&quot;lat&quot;:0,&quot;lon&quot;:0,&quot;name&quot;:&quot;Empty Home&quot;,&quot;rooms&quot;:[]}]</string>
+    <string name="s_home_data100000002">{&quot;deviceRespBeen&quot;:[],&quot;deviceRespShareList&quot;:[],&quot;groupBeen&quot;:[],&quot;groupRespShareList&quot;:[],&quot;homeResponseBean&quot;:{&quot;admin&quot;:true,&quot;gid&quot;:100000002,&quot;id&quot;:200000002,&quot;name&quot;:&quot;Empty Home&quot;},&quot;meshBeen&quot;:[],&quot;productBeen&quot;:[]}</string>
+</map>
