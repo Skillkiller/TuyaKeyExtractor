@@ -63,6 +63,40 @@ describe('parseTuyaPreferencesXml', () => {
     expect(() => parseTuyaPreferencesXml('   ')).toThrow('The selected file is empty.');
     expect(() => parseTuyaPreferencesXml('<map><unclosed></map>')).toThrow('Invalid XML format');
   });
+
+  it('handles upstream issue #9 and #10 edge-case localKeys (colons, dots, <, <<, {)', () => {
+    const payload = {
+      deviceRespBeen: [
+        {
+          devId: 'dev_issue9',
+          localKey: 'D*QaYx<(K3Qsm=:d',
+          name: 'Issue 9 Device',
+        },
+        {
+          devId: 'dev_issue10_colon',
+          localKey: 'abcL$:l%xyz12345',
+          name: 'Issue 10 Colon Device',
+        },
+        {
+          devId: 'dev_issue10_dot_lt',
+          localKey: 'XH.YR?<<.-SVV{Z6',
+          name: 'Issue 10 Dot/LT Device',
+        },
+      ],
+    };
+
+    const xml = `<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+  <string name="s_home_data210334897">${encodeXmlText(payload)}</string>
+</map>`;
+
+    const devices = parseTuyaPreferencesXml(xml);
+    expect(devices).toEqual([
+      { devId: 'dev_issue9', localKey: 'D*QaYx<(K3Qsm=:d', name: 'Issue 9 Device' },
+      { devId: 'dev_issue10_colon', localKey: 'abcL$:l%xyz12345', name: 'Issue 10 Colon Device' },
+      { devId: 'dev_issue10_dot_lt', localKey: 'XH.YR?<<.-SVV{Z6', name: 'Issue 10 Dot/LT Device' },
+    ]);
+  });
 });
 
 describe('formatDevicesAsTxt', () => {
