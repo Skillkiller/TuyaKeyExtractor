@@ -4,7 +4,7 @@ A minimal, static web app that extracts **Device IDs** and **Local Keys** from `
 
 Inspired by [MarkWattTech/TuyaKeyExtractor](https://github.com/MarkWattTech/TuyaKeyExtractor).
 
-**Live:** https://skillkiller.github.io/TuyaKeyExtractor/
+**Live:** https://tuyakeyextractor.skillkiller.de/
 
 All XML parsing runs **100% locally in your browser** — no files or keys ever leave your PC.
 

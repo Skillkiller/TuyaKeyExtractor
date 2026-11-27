@@ -15,12 +15,12 @@ function getCommitHash(): string {
   }
 }
 
-export default defineConfig(({ command }) => ({
+export default defineConfig({
   plugins: [react()],
-  // For GitHub Pages at https://Skillkiller.github.io/TuyaKeyExtractor/
-  base: command === 'build' ? '/TuyaKeyExtractor/' : '/',
+  // Root path for custom domain https://tuyakeyextractor.skillkiller.de/
+  base: '/',
   define: {
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '1.0.0'),
     __COMMIT_HASH__: JSON.stringify(getCommitHash()),
   },
-}));
+});
