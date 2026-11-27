@@ -51,7 +51,17 @@ function App() {
     <div className="page">
       <main className="container">
         <header className="header">
-          <h1>Tuya Key Extractor</h1>
+          <div className="header__title">
+            <img
+              src="/favicon.svg"
+              alt=""
+              className="header__icon"
+              width={32}
+              height={32}
+              aria-hidden="true"
+            />
+            <h1>Tuya Key Extractor</h1>
+          </div>
           <p className="subtitle">
             Extract your Tuya Device IDs and Local Keys locally in your browser.
           </p>
