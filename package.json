@@ -7,8 +7,14 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run src",
-    "test:e2e": "playwright test"
+    "test": "vitest run src scripts",
+    "test:e2e": "playwright test",
+    "changelog:check": "node scripts/changelog.mjs validate",
+    "changelog:release-check": "node scripts/changelog.mjs validate-release",
+    "bundle": "node scripts/package-bundle.mjs",
+    "bump:patch": "npm version patch --no-git-tag-version",
+    "bump:minor": "npm version minor --no-git-tag-version",
+    "bump:major": "npm version major --no-git-tag-version"
   },
   "dependencies": {
     "react": "^19.0.0",
