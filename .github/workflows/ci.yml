@@ -33,32 +33,56 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Validate CHANGELOG.md
+      - name: Detect changelog check mode
+        id: changelog_mode
         run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v${VERSION}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
           if [ "${{ github.event_name }}" != "pull_request" ] && [ "${{ github.ref }}" != "refs/heads/master" ]; then
-            echo "Feature branch push -> running standard changelog format check."
-            npm run changelog:check
+            echo "mode=standard" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          VERSION=$(node -p "require('./package.json').version")
-          TAG="v${VERSION}"
           set +e
           git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1
           STATUS=$?
           set -e
 
           if [ "$STATUS" -eq 0 ]; then
-            echo "Tag ${TAG} already exists -> running standard changelog format check."
-            npm run changelog:check
+            echo "mode=standard" >> "$GITHUB_OUTPUT"
           elif [ "$STATUS" -eq 2 ]; then
-            echo "Tag ${TAG} does not exist yet -> enforcing release changelog check."
-            npm run changelog:release-check
-            node scripts/changelog.mjs extract "${VERSION}" > /dev/null
+            echo "mode=release" >> "$GITHUB_OUTPUT"
           else
             echo "git ls-remote failed with exit code $STATUS"
             exit "$STATUS"
           fi
+
+      - name: Validate CHANGELOG format (feature / unreleased allowed)
+        if: steps.changelog_mode.outputs.mode == 'standard'
+        run: |
+          npm run changelog:check
+          {
+            echo "### Changelog Check: Standard Mode"
+            echo "- Target tag \`${{ steps.changelog_mode.outputs.tag }}\` already exists or running on feature branch."
+            echo "- \`## [Unreleased]\` entries are allowed."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Validate CHANGELOG for release (empty [Unreleased] + version section)
+        if: steps.changelog_mode.outputs.mode == 'release'
+        run: |
+          npm run changelog:release-check
+          node scripts/changelog.mjs extract "${{ steps.changelog_mode.outputs.version }}" > release-notes.md
+          {
+            echo "### Changelog Check: Release Mode (${{ steps.changelog_mode.outputs.tag }})"
+            echo "- \`## [Unreleased]\` is empty."
+            echo "- Extracted release notes preview:"
+            echo ""
+            cat release-notes.md
+          } >> "$GITHUB_STEP_SUMMARY"
+          rm -f release-notes.md
 
       - name: Run unit tests
         run: npm test
