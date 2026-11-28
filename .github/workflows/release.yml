@@ -21,7 +21,6 @@ concurrency:
 
 jobs:
   check_version:
-    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     outputs:
       should_build: ${{ steps.check.outputs.should_build }}
@@ -29,18 +28,27 @@ jobs:
       version: ${{ steps.check.outputs.version }}
       tag: ${{ steps.check.outputs.tag }}
     steps:
+      - name: Ensure workflow runs on master
+        if: github.ref != 'refs/heads/master'
+        run: |
+          echo "::error::Release workflow must be run from master (got ${GITHUB_REF})."
+          exit 1
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Check if version tag already exists
         id: check
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          FORCE_PAGES_DEPLOY: ${{ inputs.force_pages_deploy }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
           TAG="v${VERSION}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force_pages_deploy }}" = "true" ]; then
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$FORCE_PAGES_DEPLOY" = "true" ]; then
             echo "Manual Pages re-deploy requested."
             echo "should_build=true" >> "$GITHUB_OUTPUT"
             echo "should_release=false" >> "$GITHUB_OUTPUT"
@@ -88,9 +96,11 @@ jobs:
 
       - name: Validate release changelog and extract notes
         if: needs.check_version.outputs.should_release == 'true'
+        env:
+          VERSION: ${{ needs.check_version.outputs.version }}
         run: |
           npm run changelog:release-check
-          node scripts/changelog.mjs extract "${{ needs.check_version.outputs.version }}" > release-notes.md
+          node scripts/changelog.mjs extract "$VERSION" > release-notes.md
 
       - name: Run unit tests
         run: npm test
@@ -147,6 +157,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.check_version.outputs.tag }}
+          TARGET_SHA: ${{ github.sha }}
         run: |
           ZIP="tuya-key-extractor-${TAG}.zip"
           if gh release view "$TAG" --json isDraft --jq '.isDraft' 2>/dev/null | grep -q '^true$'; then
@@ -155,7 +166,7 @@ jobs:
           fi
           gh release create "$TAG" "$ZIP" \
             --draft \
-            --target "${{ github.sha }}" \
+            --target "$TARGET_SHA" \
             --title "$TAG" \
             --notes-file release-notes.md
           gh release edit "$TAG" --draft=false
