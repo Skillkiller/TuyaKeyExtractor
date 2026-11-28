@@ -79,6 +79,8 @@ jobs:
         run: npm run build
 
       - name: Create deterministic release bundle
+        env:
+          TZ: UTC
         run: npm run bundle
 
       - name: Sign bundle with SLSA Build Provenance
