@@ -1,6 +1,14 @@
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+
+function getAppVersion(): string {
+  const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8')) as {
+    version?: string;
+  };
+  return pkg.version ?? '1.0.0';
+}
 
 function getCommitHash(): string {
   if (process.env.GITHUB_SHA) {
@@ -20,7 +28,7 @@ export default defineConfig({
   // Root path for custom domain https://tuyakeyextractor.skillkiller.de/
   base: '/',
   define: {
-    __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '1.0.0'),
+    __APP_VERSION__: JSON.stringify(getAppVersion()),
     __COMMIT_HASH__: JSON.stringify(getCommitHash()),
   },
 });
