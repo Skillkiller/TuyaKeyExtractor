@@ -34,6 +34,23 @@ function stripCommentsAndBlankLines(lines) {
     .filter((line) => line.length > 0);
 }
 
+function trimSectionEdges(lines) {
+  let start = 0;
+  while (start < lines.length && lines[start].trim() === '') {
+    start += 1;
+  }
+
+  let end = lines.length - 1;
+  while (
+    end >= start &&
+    (lines[end].trim() === '' || LINK_REF_RE.test(lines[end].trim()))
+  ) {
+    end -= 1;
+  }
+
+  return lines.slice(start, end + 1);
+}
+
 /**
  * Parses and validates CHANGELOG.md against the Keep a Changelog 1.1.0 schema.
  */
@@ -62,12 +79,6 @@ export function parseChangelog(markdown) {
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
     const trimmed = line.trim();
-
-    if (LINK_REF_RE.test(trimmed)) {
-      finalizeCategory();
-      currentSection = null;
-      continue;
-    }
 
     if (trimmed.startsWith('## ')) {
       finalizeCategory();
@@ -187,19 +198,9 @@ export function validateChangelog(markdown, options = {}) {
 
 export function extractChangelogSection(markdown, version) {
   const parsed = validateChangelog(markdown, { requiredVersion: version });
-  const sectionLines = parsed.releases.get(version).lines;
+  const sectionLines = trimSectionEdges(parsed.releases.get(version).lines);
 
-  let start = 0;
-  while (start < sectionLines.length && sectionLines[start].trim() === '') {
-    start += 1;
-  }
-
-  let end = sectionLines.length - 1;
-  while (end >= start && sectionLines[end].trim() === '') {
-    end -= 1;
-  }
-
-  const body = sectionLines.slice(start, end + 1).join('\n');
+  const body = sectionLines.join('\n');
   if (!body) {
     throw new Error(`Changelog section for version ${version} is empty.`);
   }

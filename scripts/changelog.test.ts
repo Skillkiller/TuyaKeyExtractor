@@ -99,4 +99,56 @@ describe('changelog validator and extractor', () => {
     const repoChangelog = fs.readFileSync(path.resolve('CHANGELOG.md'), 'utf-8');
     expect(() => validateChangelog(repoChangelog)).not.toThrow();
   });
+
+  it('supports inline markdown links and reference links without breaking validation or extraction', () => {
+    const withLinks = `# Changelog
+
+## [Unreleased]
+
+[ref]: https://example.com
+
+### Added
+
+- Support [inline link](https://example.com/docs) and [ref link][ref].
+
+## [1.0.0] - 2026-11-28
+
+### Added
+
+- Initial [feature][feat-link] and [issue](https://github.com/MarkWattTech/TuyaKeyExtractor/issues/9).
+
+[feat-link]: https://example.com/feat
+
+### Fixed
+
+- Follow-up fix after reference link.
+
+[Unreleased]: https://github.com/Skillkiller/TuyaKeyExtractor/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Skillkiller/TuyaKeyExtractor/releases/tag/v1.0.0
+`;
+
+    // [Unreleased] with a link ref before ### Added must still be rejected by release-check
+    expect(() =>
+      validateChangelog(withLinks, {
+        requireEmptyUnreleased: true,
+        requiredVersion: '1.0.0',
+      })
+    ).toThrow('"## [Unreleased]" must be empty');
+
+    // Extracting 1.0.0 keeps mid-section [feat-link] & ### Fixed, but trims trailing file-level refs
+    const extracted = extractChangelogSection(withLinks, '1.0.0');
+    expect(extracted).toBe(
+      [
+        '### Added',
+        '',
+        '- Initial [feature][feat-link] and [issue](https://github.com/MarkWattTech/TuyaKeyExtractor/issues/9).',
+        '',
+        '[feat-link]: https://example.com/feat',
+        '',
+        '### Fixed',
+        '',
+        '- Follow-up fix after reference link.',
+      ].join('\n')
+    );
+  });
 });
