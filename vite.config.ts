@@ -38,8 +38,8 @@ function buildOnlyCspPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [react(), buildOnlyCspPlugin()],
-  // Root path for custom domain https://tuyakeyextractor.skillkiller.de/
-  base: '/',
+  // Relative paths so both custom domains and subpath self-hosting work
+  base: './',
   define: {
     __APP_VERSION__: JSON.stringify(getAppVersion()),
     __COMMIT_HASH__: JSON.stringify(getCommitHash()),

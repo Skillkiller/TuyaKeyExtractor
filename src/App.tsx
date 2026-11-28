@@ -60,7 +60,7 @@ function App() {
         <header className="header">
           <div className="header__title">
             <img
-              src="/favicon.svg"
+              src="./favicon.svg"
               alt=""
               className="header__icon"
               width={32}
