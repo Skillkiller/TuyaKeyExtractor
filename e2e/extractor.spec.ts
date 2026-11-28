@@ -40,6 +40,8 @@ test('extracts devices locally, copies keys without layout shift, filters, and e
 
   await page.goto('/');
 
+  await expect(page.locator('#app-version')).toHaveText(/^v\d+\.\d+\.\d+ \([0-9a-f]+\)$/);
+
   // Upload anonymized preferences XML
   await page.locator('input[type="file"]').setInputFiles(SAMPLE_FIXTURE);
 

@@ -131,7 +131,7 @@ function App() {
           Source Code
         </a>
         <span aria-hidden="true">·</span>
-        <code>
+        <code id="app-version">
           {import.meta.env.DEV
             ? `Dev (${__COMMIT_HASH__})`
             : `v${__APP_VERSION__} (${__COMMIT_HASH__})`}
