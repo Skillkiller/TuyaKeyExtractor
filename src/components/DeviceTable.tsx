@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { TuyaDevice } from '../utils/tuyaParser';
 
 interface DeviceTableProps {
@@ -7,13 +7,26 @@ interface DeviceTableProps {
 
 export function DeviceTable({ devices }: DeviceTableProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   const copyValue = async (id: string, value: string) => {
     try {
       await navigator.clipboard.writeText(value);
       setCopiedId(id);
-      window.setTimeout(() => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+      timerRef.current = window.setTimeout(() => {
         setCopiedId((current) => (current === id ? null : current));
+        timerRef.current = null;
       }, 1500);
     } catch {
       // Clipboard API may be unavailable
@@ -52,6 +65,7 @@ export function DeviceTable({ devices }: DeviceTableProps) {
                       className={`copy-btn ${copiedId === devCopyKey ? 'copy-btn--copied' : ''}`}
                       onClick={() => void copyValue(devCopyKey, device.devId)}
                       title="Copy Device ID"
+                      aria-label={`Copy Device ID for ${device.name}`}
                     >
                       {copiedId === devCopyKey ? 'Copied' : 'Copy'}
                     </button>
@@ -65,6 +79,7 @@ export function DeviceTable({ devices }: DeviceTableProps) {
                       className={`copy-btn ${copiedId === keyCopyKey ? 'copy-btn--copied' : ''}`}
                       onClick={() => void copyValue(keyCopyKey, device.localKey)}
                       title="Copy Local Key"
+                      aria-label={`Copy Local Key for ${device.name}`}
                     >
                       {copiedId === keyCopyKey ? 'Copied' : 'Copy'}
                     </button>

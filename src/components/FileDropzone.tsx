@@ -2,17 +2,22 @@ import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 
 interface FileDropzoneProps {
   onFileLoaded: (fileName: string, content: string) => void;
+  onFileError: (fileName: string, message: string) => void;
   loadedFileName: string | null;
 }
 
-export function FileDropzone({ onFileLoaded, loadedFileName }: FileDropzoneProps) {
+export function FileDropzone({ onFileLoaded, onFileError, loadedFileName }: FileDropzoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
-    const text = await file.text();
-    onFileLoaded(file.name, text);
+    try {
+      const text = await file.text();
+      onFileLoaded(file.name, text);
+    } catch {
+      onFileError(file.name, 'Could not read the selected file. Please drop a valid .xml file.');
+    }
   };
 
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {

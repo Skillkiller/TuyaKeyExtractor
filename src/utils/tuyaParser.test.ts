@@ -97,6 +97,19 @@ describe('parseTuyaPreferencesXml', () => {
       { devId: 'dev_issue10_dot_lt', localKey: 'XH.YR?<<.-SVV{Z6', name: 'Issue 10 Dot/LT Device' },
     ]);
   });
+
+  it('preserves leading and trailing spaces in localKey without trimming', () => {
+    const payload = {
+      deviceRespBeen: [
+        { devId: 'dev_space', localKey: ' key_with_space ', name: 'Space Key Device' },
+      ],
+    };
+
+    const xml = `<map><string name="s_home_data1">${encodeXmlText(payload)}</string></map>`;
+    expect(parseTuyaPreferencesXml(xml)).toEqual([
+      { devId: 'dev_space', localKey: ' key_with_space ', name: 'Space Key Device' },
+    ]);
+  });
 });
 
 describe('formatDevicesAsTxt', () => {

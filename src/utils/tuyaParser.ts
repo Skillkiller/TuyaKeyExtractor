@@ -21,9 +21,13 @@ function asNonEmptyString(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : undefined;
 }
 
+function asNonEmptyRawString(value: unknown): string | undefined {
+  return typeof value === 'string' && value.length > 0 ? value : undefined;
+}
+
 function mapRawDevice(raw: RawDevice): TuyaDevice | null {
   const devId = asNonEmptyString(raw.devId) ?? asNonEmptyString(raw.id);
-  const localKey = asNonEmptyString(raw.localKey);
+  const localKey = asNonEmptyRawString(raw.localKey);
 
   if (!devId || !localKey) {
     return null;

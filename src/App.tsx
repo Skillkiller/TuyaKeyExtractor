@@ -29,6 +29,13 @@ function App() {
     }
   };
 
+  const handleFileError = (fileName: string, message: string) => {
+    setLoadedFileName(fileName);
+    setDevices([]);
+    setSearch('');
+    setError(message);
+  };
+
   const handleReset = () => {
     setDevices([]);
     setLoadedFileName(null);
@@ -67,7 +74,11 @@ function App() {
           </p>
         </header>
 
-        <FileDropzone onFileLoaded={handleFileLoaded} loadedFileName={loadedFileName} />
+        <FileDropzone
+          onFileLoaded={handleFileLoaded}
+          onFileError={handleFileError}
+          loadedFileName={loadedFileName}
+        />
 
         {error && (
           <div className="alert alert--error" role="alert">
@@ -82,6 +93,7 @@ function App() {
                 type="search"
                 className="search-input"
                 placeholder="Search devices (Name, ID, Key)..."
+                aria-label="Search devices"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -92,6 +104,7 @@ function App() {
                 <button
                   type="button"
                   className="btn btn--primary"
+                  disabled={filteredDevices.length === 0}
                   onClick={() => downloadTxtFile(filteredDevices)}
                 >
                   Export .txt
