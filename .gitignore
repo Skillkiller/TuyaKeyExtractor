@@ -9,3 +9,5 @@ coverage
 example/
 playwright-report/
 test-results/
+tuya-key-extractor-*.zip
+release-notes.md
