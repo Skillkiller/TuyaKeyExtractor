@@ -1,12 +1,16 @@
 name: CI
 
 on:
+  push:
+    branches:
+      - '**'
   pull_request:
     branches:
       - master
-  push:
-    branches:
-      - master
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -39,6 +43,7 @@ jobs:
           else
             echo "Tag ${TAG} does not exist yet -> enforcing release changelog check."
             npm run changelog:release-check
+            node scripts/changelog.mjs extract "${VERSION}" > /dev/null
           fi
 
       - name: Run unit tests
@@ -52,3 +57,8 @@ jobs:
 
       - name: Build static site
         run: npm run build
+
+      - name: Verify deterministic release bundle
+        env:
+          TZ: UTC
+        run: npm run bundle
