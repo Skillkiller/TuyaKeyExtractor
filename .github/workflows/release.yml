@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   check_version:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     outputs:
       should_release: ${{ steps.check.outputs.should_release }}
@@ -31,10 +32,19 @@ jobs:
           TAG="v${VERSION}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+
+          set +e
+          git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1
+          STATUS=$?
+          set -e
+
+          if [ "$STATUS" -eq 0 ]; then
             echo "should_release=false" >> "$GITHUB_OUTPUT"
-          else
+          elif [ "$STATUS" -eq 2 ]; then
             echo "should_release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "git ls-remote failed with exit code $STATUS"
+            exit "$STATUS"
           fi
 
   build:
@@ -45,7 +55,6 @@ jobs:
       contents: read
       id-token: write
       attestations: write
-      pages: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -69,14 +78,14 @@ jobs:
       - name: Run unit tests
         run: npm test
 
+      - name: Build static site
+        run: npm run build
+
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
 
-      - name: Run E2E tests
+      - name: Run E2E tests against built preview
         run: npm run test:e2e
-
-      - name: Build static site
-        run: npm run build
 
       - name: Create deterministic release bundle
         env:
@@ -101,23 +110,8 @@ jobs:
             tuya-key-extractor-${{ needs.check_version.outputs.tag }}.zip
             release-notes.md
 
-  deploy_pages:
-    needs: [check_version, build]
-    if: needs.check_version.outputs.should_release == 'true'
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-
   publish_release:
-    needs: [check_version, build, deploy_pages]
+    needs: [check_version, build]
     if: needs.check_version.outputs.should_release == 'true'
     runs-on: ubuntu-latest
     permissions:
@@ -131,11 +125,34 @@ jobs:
       - name: Create draft release, upload bundle, and publish (immutable-compatible)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.check_version.outputs.tag }}
         run: |
-          gh release create "$TAG" "tuya-key-extractor-${TAG}.zip" \
-            --draft \
-            --target "${{ github.sha }}" \
-            --title "$TAG" \
-            --notes-file release-notes.md
+          ZIP="tuya-key-extractor-${TAG}.zip"
+          if gh release view "$TAG" --json isDraft --jq '.isDraft' 2>/dev/null | grep -q '^true$'; then
+            echo "Resuming existing draft release ${TAG}..."
+            gh release upload "$TAG" "$ZIP" --clobber
+            gh release edit "$TAG" --title "$TAG" --notes-file release-notes.md
+          else
+            gh release create "$TAG" "$ZIP" \
+              --draft \
+              --target "${{ github.sha }}" \
+              --title "$TAG" \
+              --notes-file release-notes.md
+          fi
           gh release edit "$TAG" --draft=false
+
+  deploy_pages:
+    needs: [check_version, build, publish_release]
+    if: needs.check_version.outputs.should_release == 'true'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

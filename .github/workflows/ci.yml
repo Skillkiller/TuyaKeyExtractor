@@ -35,30 +35,57 @@ jobs:
 
       - name: Validate CHANGELOG.md
         run: |
+          if [ "${{ github.event_name }}" != "pull_request" ] && [ "${{ github.ref }}" != "refs/heads/master" ]; then
+            echo "Feature branch push -> running standard changelog format check."
+            npm run changelog:check
+            exit 0
+          fi
+
           VERSION=$(node -p "require('./package.json').version")
           TAG="v${VERSION}"
-          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+          set +e
+          git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1
+          STATUS=$?
+          set -e
+
+          if [ "$STATUS" -eq 0 ]; then
             echo "Tag ${TAG} already exists -> running standard changelog format check."
             npm run changelog:check
-          else
+          elif [ "$STATUS" -eq 2 ]; then
             echo "Tag ${TAG} does not exist yet -> enforcing release changelog check."
             npm run changelog:release-check
             node scripts/changelog.mjs extract "${VERSION}" > /dev/null
+          else
+            echo "git ls-remote failed with exit code $STATUS"
+            exit "$STATUS"
           fi
 
       - name: Run unit tests
         run: npm test
 
+      - name: Build static site
+        run: npm run build
+
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
 
-      - name: Run E2E tests
+      - name: Run E2E tests against built preview
         run: npm run test:e2e
-
-      - name: Build static site
-        run: npm run build
 
       - name: Verify deterministic release bundle
         env:
           TZ: UTC
-        run: npm run bundle
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          ZIP="tuya-key-extractor-v${VERSION}.zip"
+          npm run bundle
+          HASH1=$(sha256sum "$ZIP" | awk '{print $1}')
+          rm -f "$ZIP"
+          sleep 2
+          npm run bundle
+          HASH2=$(sha256sum "$ZIP" | awk '{print $1}')
+          if [ "$HASH1" != "$HASH2" ]; then
+            echo "Non-deterministic bundle: $HASH1 != $HASH2"
+            exit 1
+          fi
+          echo "Deterministic bundle SHA-256: $HASH1"
