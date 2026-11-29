@@ -25,6 +25,7 @@ function App() {
     } catch (err) {
       setLoadedFileName(fileName);
       setDevices([]);
+      setSearch('');
       setError(err instanceof Error ? err.message : 'Unknown error while parsing the file.');
     }
   };
@@ -126,7 +127,7 @@ function App() {
         <a
           href="https://github.com/Skillkiller/TuyaKeyExtractor"
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
         >
           Source Code
         </a>

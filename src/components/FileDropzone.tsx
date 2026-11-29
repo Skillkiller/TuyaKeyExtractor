@@ -38,7 +38,11 @@ export function FileDropzone({ onFileLoaded, onFileError, loadedFileName }: File
         e.preventDefault();
         setIsDragging(true);
       }}
-      onDragLeave={() => setIsDragging(false)}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setIsDragging(false);
+        }
+      }}
       onDrop={handleDrop}
       onClick={() => inputRef.current?.click()}
       role="button"
