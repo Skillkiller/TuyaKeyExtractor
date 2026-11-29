@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added `sitemap.txt` and sitemap reference in `robots.txt` for search engine indexing.
 
+### Removed
+
+- Removed redundant `public/CNAME` file (custom domain is configured directly in GitHub Pages settings).
+
 ## [1.0.0] - 2026-11-29
 
 ### Added
