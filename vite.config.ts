@@ -23,15 +23,19 @@ function getCommitHash(): string {
   }
 }
 
+const HEAD_OPEN_RE = /<head(?=\s|>)([^>]*)>/i;
+const CSP_META_TAG =
+  '\n    <meta http-equiv="Content-Security-Policy" content="default-src \'self\'; connect-src \'none\';" />';
+
 function buildOnlyCspPlugin(): Plugin {
   return {
     name: 'build-only-csp',
     apply: 'build',
     transformIndexHtml(html) {
-      return html.replace(
-        '    <link rel="canonical"',
-        '    <meta http-equiv="Content-Security-Policy" content="default-src \'self\'; connect-src \'none\';" />\n    <link rel="canonical"'
-      );
+      if (!HEAD_OPEN_RE.test(html)) {
+        throw new Error('Failed to inject CSP meta tag: <head> element not found.');
+      }
+      return html.replace(HEAD_OPEN_RE, (match) => `${match}${CSP_META_TAG}`);
     },
   };
 }
