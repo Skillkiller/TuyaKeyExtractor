@@ -1,7 +1,9 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import license from 'rollup-plugin-license';
 
 function getAppVersion(): string {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8')) as {
@@ -41,7 +43,18 @@ function buildOnlyCspPlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), buildOnlyCspPlugin()],
+  plugins: [
+    react(),
+    buildOnlyCspPlugin(),
+    {
+      ...license({
+        thirdParty: {
+          output: path.join(import.meta.dirname, 'dist', 'THIRD-PARTY-LICENSES.txt'),
+        },
+      }),
+      apply: 'build',
+    },
+  ],
   // Relative paths so both custom domains and subpath self-hosting work
   base: './',
   define: {

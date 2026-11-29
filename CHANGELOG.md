@@ -7,11 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.0.1] - 2026-11-29
+## [1.1.0] - 2026-11-29
 
 ### Added
 
 - Added `sitemap.txt` and sitemap reference in `robots.txt` for search engine indexing.
+- GNU AGPL v3 (`LICENSE` + `"license": "AGPL-3.0-or-later"` in `package.json`).
+- Automatic `THIRD-PARTY-LICENSES.txt` generation in production builds via `rollup-plugin-license`.
 
 ### Removed
 
