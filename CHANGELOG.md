@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added `sitemap.txt` and sitemap reference in `robots.txt` for search engine indexing.
+
 ## [1.0.0] - 2026-11-29
 
 ### Added
