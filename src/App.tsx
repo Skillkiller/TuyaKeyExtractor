@@ -132,6 +132,8 @@ function App() {
           Source Code
         </a>
         <span aria-hidden="true">·</span>
+        <span title={__APP_LICENSE__}>GNU AGPL v3</span>
+        <span aria-hidden="true">·</span>
         <code id="app-version">
           {import.meta.env.DEV
             ? `Dev (${__COMMIT_HASH__})`
