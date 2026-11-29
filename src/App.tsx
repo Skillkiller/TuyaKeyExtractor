@@ -132,13 +132,7 @@ function App() {
           Source Code
         </a>
         <span aria-hidden="true">·</span>
-        <a
-          href="https://github.com/Skillkiller/TuyaKeyExtractor/blob/master/LICENSE"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {__APP_LICENSE__}
-        </a>
+        <span title={__APP_LICENSE__}>GNU AGPL v3</span>
         <span aria-hidden="true">·</span>
         <code id="app-version">
           {import.meta.env.DEV
