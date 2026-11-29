@@ -5,11 +5,15 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import license from 'rollup-plugin-license';
 
-function getAppVersion(): string {
+function getPackageMeta(): { version: string; license: string } {
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8')) as {
     version?: string;
+    license?: string;
   };
-  return pkg.version ?? '1.0.0';
+  return {
+    version: pkg.version ?? '1.0.0',
+    license: pkg.license ?? 'AGPL-3.0-or-later',
+  };
 }
 
 function getCommitHash(): string {
@@ -42,6 +46,8 @@ function buildOnlyCspPlugin(): Plugin {
   };
 }
 
+const pkgMeta = getPackageMeta();
+
 export default defineConfig({
   plugins: [
     react(),
@@ -58,7 +64,8 @@ export default defineConfig({
   // Relative paths so both custom domains and subpath self-hosting work
   base: './',
   define: {
-    __APP_VERSION__: JSON.stringify(getAppVersion()),
+    __APP_VERSION__: JSON.stringify(pkgMeta.version),
+    __APP_LICENSE__: JSON.stringify(pkgMeta.license),
     __COMMIT_HASH__: JSON.stringify(getCommitHash()),
   },
 });
