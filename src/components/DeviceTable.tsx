@@ -20,10 +20,6 @@ export function DeviceTable({ devices, onReset }: DeviceTableProps) {
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    setSearch('');
-  }, [devices]);
-
-  useEffect(() => {
     return () => {
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
