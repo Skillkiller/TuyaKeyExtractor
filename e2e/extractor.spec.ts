@@ -254,3 +254,20 @@ test('shows clear error for valid XML that is not a Tuya preferences file', asyn
   await expect(page.getByRole('alert')).toContainText('No <string> entries found in the XML file.');
   await expect(page.locator('table')).toHaveCount(0);
 });
+
+test('warns during drag when file MIME metadata is not XML', async ({ page }) => {
+  await page.goto('/');
+
+  const dataTransfer = await page.evaluateHandle(() => {
+    const dt = new DataTransfer();
+    const file = new File(['png-bytes'], 'photo.png', { type: 'image/png' });
+    dt.items.add(file);
+    return dt;
+  });
+
+  const dropzone = page.locator('.dropzone');
+  await dropzone.dispatchEvent('dragover', { dataTransfer });
+
+  await expect(dropzone).toContainText('Not an XML file');
+  await expect(dropzone).toContainText('Please drop a .xml file');
+});

@@ -1,6 +1,29 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
-import { FileCode2, Upload } from 'lucide-react';
+import { AlertCircle, FileCode2, Upload } from 'lucide-react';
 import { cn } from '../lib/utils';
+
+type DragState = 'idle' | 'valid' | 'invalid';
+
+const XML_MIME_TYPES = new Set(['text/xml', 'application/xml']);
+
+function getDragState(dataTransfer: DataTransfer | null): DragState {
+  if (!dataTransfer || !dataTransfer.types.includes('Files')) {
+    return 'idle';
+  }
+
+  const fileItems = Array.from(dataTransfer.items ?? []).filter((item) => item.kind === 'file');
+  if (fileItems.length === 0) {
+    return 'valid';
+  }
+
+  const firstType = fileItems[0].type.trim().toLowerCase();
+  if (!firstType) {
+    // Browser/OS did not expose MIME metadata during drag; allow drop
+    return 'valid';
+  }
+
+  return XML_MIME_TYPES.has(firstType) ? 'valid' : 'invalid';
+}
 
 interface FileDropzoneProps {
   onFileLoaded: (fileName: string, content: string) => void;
@@ -10,8 +33,7 @@ interface FileDropzoneProps {
 
 export function FileDropzone({ onFileLoaded, onFileError, loadedFileName }: FileDropzoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const dropzoneRef = useRef<HTMLDivElement>(null);
-  const [isDragging, setIsDragging] = useState(false);
+  const [dragState, setDragState] = useState<DragState>('idle');
   const isCompact = Boolean(loadedFileName);
 
   const handleFile = async (file: File | undefined) => {
@@ -29,21 +51,22 @@ export function FileDropzone({ onFileLoaded, onFileError, loadedFileName }: File
 
   useEffect(() => {
     const onWindowDragOver = (event: globalThis.DragEvent) => {
-      if (!event.dataTransfer?.types.includes('Files')) return;
+      const nextState = getDragState(event.dataTransfer);
+      if (nextState === 'idle') return;
       event.preventDefault();
-      setIsDragging(true);
+      setDragState(nextState);
     };
 
     const onWindowDragLeave = (event: globalThis.DragEvent) => {
       if (event.relatedTarget === null) {
-        setIsDragging(false);
+        setDragState('idle');
       }
     };
 
     const onWindowDrop = (event: globalThis.DragEvent) => {
       if (!event.dataTransfer?.files.length) return;
       event.preventDefault();
-      setIsDragging(false);
+      setDragState('idle');
       void handleFileRef.current(event.dataTransfer.files[0]);
     };
 
@@ -61,7 +84,7 @@ export function FileDropzone({ onFileLoaded, onFileError, loadedFileName }: File
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     event.stopPropagation();
-    setIsDragging(false);
+    setDragState('idle');
     void handleFile(event.dataTransfer.files[0]);
   };
 
@@ -70,25 +93,30 @@ export function FileDropzone({ onFileLoaded, onFileError, loadedFileName }: File
     event.target.value = '';
   };
 
+  const isInvalidDrag = dragState === 'invalid';
+
   return (
     <div
-      ref={dropzoneRef}
       className={cn(
         'dropzone group flex cursor-pointer rounded-xl border border-dashed bg-card shadow-xs transition-colors',
         'hover:border-foreground/30 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         isCompact
           ? 'flex-row items-center justify-between gap-4 px-4 py-3 text-left'
           : 'min-h-[320px] flex-1 flex-col items-center justify-center px-6 py-12 text-center',
-        isDragging && 'border-foreground/50 bg-muted/60'
+        dragState === 'valid' && 'border-foreground/50 bg-muted/60',
+        isInvalidDrag && 'border-destructive bg-destructive/5 hover:border-destructive hover:bg-destructive/5'
       )}
       onDragOver={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        setIsDragging(true);
+        const nextState = getDragState(e.dataTransfer);
+        if (nextState !== 'idle') {
+          setDragState(nextState);
+        }
       }}
       onDragLeave={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-          setIsDragging(false);
+          setDragState('idle');
         }
       }}
       onDrop={handleDrop}
@@ -114,32 +142,69 @@ export function FileDropzone({ onFileLoaded, onFileError, loadedFileName }: File
         <>
           <div className="flex min-w-0 items-center gap-3">
             <div
-              className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-muted/50 text-muted-foreground transition-colors group-hover:text-foreground"
+              className={cn(
+                'flex size-8 shrink-0 items-center justify-center rounded-md border bg-muted/50 text-muted-foreground transition-colors group-hover:text-foreground',
+                isInvalidDrag &&
+                  'border-destructive/30 bg-destructive/10 text-destructive group-hover:text-destructive'
+              )}
               aria-hidden="true"
             >
-              <FileCode2 className="size-4" />
+              {isInvalidDrag ? <AlertCircle className="size-4" /> : <FileCode2 className="size-4" />}
             </div>
-            <p className="truncate text-sm font-normal text-foreground">
-              Loaded file: <span className="font-medium">{loadedFileName}</span>
+            <p
+              className={cn(
+                'truncate text-sm font-normal text-foreground',
+                isInvalidDrag && 'font-medium text-destructive'
+              )}
+            >
+              {isInvalidDrag ? (
+                'Not an XML file'
+              ) : (
+                <>
+                  Loaded file: <span className="font-medium">{loadedFileName}</span>
+                </>
+              )}
             </p>
           </div>
-          <span className="shrink-0 text-xs text-muted-foreground transition-colors group-hover:text-foreground">
-            Drop or click to replace
+          <span
+            className={cn(
+              'shrink-0 text-xs text-muted-foreground transition-colors group-hover:text-foreground',
+              isInvalidDrag && 'text-destructive group-hover:text-destructive'
+            )}
+          >
+            {isInvalidDrag ? 'Please drop a .xml file' : 'Drop or click to replace'}
           </span>
         </>
       ) : (
         <>
           <div
-            className="mb-3 flex size-11 items-center justify-center rounded-lg border bg-muted/50 text-muted-foreground transition-colors group-hover:text-foreground"
+            className={cn(
+              'mb-3 flex size-11 items-center justify-center rounded-lg border bg-muted/50 text-muted-foreground transition-colors group-hover:text-foreground',
+              isInvalidDrag &&
+                'border-destructive/30 bg-destructive/10 text-destructive group-hover:text-destructive'
+            )}
             aria-hidden="true"
           >
-            <Upload className="size-5" />
+            {isInvalidDrag ? <AlertCircle className="size-5" /> : <Upload className="size-5" />}
           </div>
-          <p className="text-sm font-normal text-foreground">
-            Drop <span className="font-medium">preferences.xml</span> here or click to browse
+          <p
+            className={cn(
+              'text-sm font-normal text-foreground',
+              isInvalidDrag && 'font-medium text-destructive'
+            )}
+          >
+            {isInvalidDrag ? (
+              'Not an XML file'
+            ) : (
+              <>
+                Drop <span className="font-medium">preferences.xml</span> here or click to browse
+              </>
+            )}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Drop anywhere on this window · Processed locally with zero network requests
+          <p className={cn('mt-1 text-xs text-muted-foreground', isInvalidDrag && 'text-destructive/90')}>
+            {isInvalidDrag
+              ? 'Please drop a .xml file such as preferences.xml'
+              : 'Drop anywhere on this window · Processed locally with zero network requests'}
           </p>
         </>
       )}
