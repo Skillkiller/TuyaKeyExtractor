@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Replaced `oklch(...)` theme tokens with sRGB hex/RGBA values in `src/index.css` to prevent a brief red border flash during CSS loading in Firefox dark mode.
+- Added `<meta name="color-scheme" content="light dark" />` to `index.html` to prevent a white flash before stylesheets load in dark mode.
 - Reset `DeviceTable` search state via React `key` on file change instead of an effect, preventing a race condition in WebKit.
 
 ## [1.2.0] - 2026-12-07
