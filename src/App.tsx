@@ -4,6 +4,7 @@ import { DeviceTable } from './components/DeviceTable';
 import { FileDropzone } from './components/FileDropzone';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { HowToUse } from './components/HowToUse';
 import { Alert, AlertDescription } from './components/ui/alert';
 import { parseTuyaPreferencesXml, type TuyaDevice } from './utils/tuyaParser';
 
@@ -48,6 +49,8 @@ function App() {
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-6 py-10">
         <Header loadedFileName={loadedFileName} hasError={Boolean(error)} />
 
+        {!loadedFileName && <HowToUse />}
+
         <FileDropzone
           onFileLoaded={handleFileLoaded}
           onFileError={handleFileError}
@@ -61,7 +64,9 @@ function App() {
           </Alert>
         )}
 
-        {devices.length > 0 && <DeviceTable devices={devices} onReset={handleReset} />}
+        {devices.length > 0 && (
+          <DeviceTable key={loadedFileName ?? 'devices'} devices={devices} onReset={handleReset} />
+        )}
       </main>
 
       <Footer />

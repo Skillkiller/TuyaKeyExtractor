@@ -102,7 +102,7 @@ export function FileDropzone({ onFileLoaded, onFileError, loadedFileName }: File
         'hover:border-foreground/30 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         isCompact
           ? 'flex-row items-center justify-between gap-4 px-4 py-3 text-left'
-          : 'min-h-[320px] flex-1 flex-col items-center justify-center px-6 py-12 text-center',
+          : 'min-h-[240px] flex-1 flex-col items-center justify-center px-6 py-10 text-center',
         dragState === 'valid' && 'border-foreground/50 bg-muted/60',
         isInvalidDrag && 'border-destructive bg-destructive/5 hover:border-destructive hover:bg-destructive/5'
       )}

@@ -271,3 +271,19 @@ test('warns during drag when file MIME metadata is not XML', async ({ page }) =>
   await expect(dropzone).toContainText('Not an XML file');
   await expect(dropzone).toContainText('Please drop a .xml file');
 });
+
+test('shows How to use collapsible open by default before upload and hides it once a file is loaded', async ({
+  page,
+}) => {
+  await page.goto('/');
+
+  const summary = page.getByText('How to use');
+  await expect(summary).toBeVisible();
+  await expect(page.getByText('3.6.1', { exact: true })).toBeVisible();
+
+  await summary.click();
+  await expect(page.getByText('3.6.1', { exact: true })).toBeHidden();
+
+  await page.locator('input[type="file"]').setInputFiles(SINGLE_FIXTURE);
+  await expect(summary).toHaveCount(0);
+});

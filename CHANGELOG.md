@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-07
+
+### Added
+
+- Open-by-default `How to use` guide above the dropzone.
+- Build-time HTML prerendering into `dist/index.html` with `hydrateRoot` support in `src/main.tsx`.
+- `WebApplication` JSON-LD structured data and refined title/description metadata in `index.html`.
+
+### Fixed
+
+- Replaced `oklch(...)` theme tokens with sRGB hex/RGBA values in `src/index.css` to prevent a brief red border flash during CSS loading in Firefox dark mode.
+- Added `<meta name="color-scheme" content="light dark" />` to `index.html` to prevent a white flash before stylesheets load in dark mode.
+- Reset `DeviceTable` search state via React `key` on file change instead of an effect, preventing a race condition in WebKit.
+
 ## [1.2.0] - 2026-12-07
 
 ### Changed
