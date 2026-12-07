@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { FileCode2, Upload } from 'lucide-react';
 import { cn } from '../lib/utils';
 
@@ -10,7 +10,9 @@ interface FileDropzoneProps {
 
 export function FileDropzone({ onFileLoaded, onFileError, loadedFileName }: FileDropzoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const dropzoneRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const isCompact = Boolean(loadedFileName);
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
@@ -22,8 +24,43 @@ export function FileDropzone({ onFileLoaded, onFileError, loadedFileName }: File
     }
   };
 
+  const handleFileRef = useRef(handleFile);
+  handleFileRef.current = handleFile;
+
+  useEffect(() => {
+    const onWindowDragOver = (event: globalThis.DragEvent) => {
+      if (!event.dataTransfer?.types.includes('Files')) return;
+      event.preventDefault();
+      setIsDragging(true);
+    };
+
+    const onWindowDragLeave = (event: globalThis.DragEvent) => {
+      if (event.relatedTarget === null) {
+        setIsDragging(false);
+      }
+    };
+
+    const onWindowDrop = (event: globalThis.DragEvent) => {
+      if (!event.dataTransfer?.files.length) return;
+      event.preventDefault();
+      setIsDragging(false);
+      void handleFileRef.current(event.dataTransfer.files[0]);
+    };
+
+    window.addEventListener('dragover', onWindowDragOver);
+    window.addEventListener('dragleave', onWindowDragLeave);
+    window.addEventListener('drop', onWindowDrop);
+
+    return () => {
+      window.removeEventListener('dragover', onWindowDragOver);
+      window.removeEventListener('dragleave', onWindowDragLeave);
+      window.removeEventListener('drop', onWindowDrop);
+    };
+  }, []);
+
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
+    event.stopPropagation();
     setIsDragging(false);
     void handleFile(event.dataTransfer.files[0]);
   };
@@ -35,13 +72,18 @@ export function FileDropzone({ onFileLoaded, onFileError, loadedFileName }: File
 
   return (
     <div
+      ref={dropzoneRef}
       className={cn(
-        'dropzone group flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed bg-card px-6 py-10 text-center shadow-xs transition-colors',
+        'dropzone group flex cursor-pointer rounded-xl border border-dashed bg-card shadow-xs transition-colors',
         'hover:border-foreground/30 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+        isCompact
+          ? 'flex-row items-center justify-between gap-4 px-4 py-3 text-left'
+          : 'min-h-[320px] flex-1 flex-col items-center justify-center px-6 py-12 text-center',
         isDragging && 'border-foreground/50 bg-muted/60'
       )}
       onDragOver={(e) => {
         e.preventDefault();
+        e.stopPropagation();
         setIsDragging(true);
       }}
       onDragLeave={(e) => {
@@ -67,26 +109,40 @@ export function FileDropzone({ onFileLoaded, onFileError, loadedFileName }: File
         onChange={handleChange}
         hidden
       />
-      <div
-        className="mb-3 flex size-10 items-center justify-center rounded-lg border bg-muted/50 text-muted-foreground transition-colors group-hover:text-foreground"
-        aria-hidden="true"
-      >
-        {loadedFileName ? <FileCode2 className="size-5" /> : <Upload className="size-5" />}
-      </div>
-      <p className="text-sm font-normal text-foreground">
-        {loadedFileName ? (
-          <>
-            Loaded file: <span className="font-medium">{loadedFileName}</span>
-          </>
-        ) : (
-          <>
+
+      {isCompact ? (
+        <>
+          <div className="flex min-w-0 items-center gap-3">
+            <div
+              className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-muted/50 text-muted-foreground transition-colors group-hover:text-foreground"
+              aria-hidden="true"
+            >
+              <FileCode2 className="size-4" />
+            </div>
+            <p className="truncate text-sm font-normal text-foreground">
+              Loaded file: <span className="font-medium">{loadedFileName}</span>
+            </p>
+          </div>
+          <span className="shrink-0 text-xs text-muted-foreground transition-colors group-hover:text-foreground">
+            Drop or click to replace
+          </span>
+        </>
+      ) : (
+        <>
+          <div
+            className="mb-3 flex size-11 items-center justify-center rounded-lg border bg-muted/50 text-muted-foreground transition-colors group-hover:text-foreground"
+            aria-hidden="true"
+          >
+            <Upload className="size-5" />
+          </div>
+          <p className="text-sm font-normal text-foreground">
             Drop <span className="font-medium">preferences.xml</span> here or click to browse
-          </>
-        )}
-      </p>
-      <p className="mt-1 text-xs text-muted-foreground">
-        Processed in your browser with zero network requests
-      </p>
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Drop anywhere on this window · Processed locally with zero network requests
+          </p>
+        </>
+      )}
     </div>
   );
 }

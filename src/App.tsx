@@ -62,7 +62,7 @@ function App() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
-      <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-6 py-10">
         <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-3">
