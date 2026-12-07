@@ -1,21 +1,28 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
+import { AlertCircle } from 'lucide-react';
 import { DeviceTable } from './components/DeviceTable';
 import { FileDropzone } from './components/FileDropzone';
-import { downloadTxtFile } from './utils/exporters';
+import { Footer } from './components/Footer';
+import { Header } from './components/Header';
+import { Alert, AlertDescription } from './components/ui/alert';
 import { parseTuyaPreferencesXml, type TuyaDevice } from './utils/tuyaParser';
 
 function App() {
   const [devices, setDevices] = useState<TuyaDevice[]>([]);
   const [loadedFileName, setLoadedFileName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [search, setSearch] = useState('');
+
+  const handleFileError = (fileName: string, message: string) => {
+    setLoadedFileName(fileName);
+    setDevices([]);
+    setError(message);
+  };
 
   const handleFileLoaded = (fileName: string, content: string) => {
     try {
       const extracted = parseTuyaPreferencesXml(content);
       setLoadedFileName(fileName);
       setDevices(extracted);
-      setSearch('');
 
       if (extracted.length === 0) {
         setError('The XML file was parsed, but no Tuya devices with a Local Key were found.');
@@ -23,57 +30,23 @@ function App() {
         setError(null);
       }
     } catch (err) {
-      setLoadedFileName(fileName);
-      setDevices([]);
-      setSearch('');
-      setError(err instanceof Error ? err.message : 'Unknown error while parsing the file.');
+      handleFileError(
+        fileName,
+        err instanceof Error ? err.message : 'Unknown error while parsing the file.'
+      );
     }
-  };
-
-  const handleFileError = (fileName: string, message: string) => {
-    setLoadedFileName(fileName);
-    setDevices([]);
-    setSearch('');
-    setError(message);
   };
 
   const handleReset = () => {
     setDevices([]);
     setLoadedFileName(null);
     setError(null);
-    setSearch('');
   };
 
-  const filteredDevices = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) return devices;
-
-    return devices.filter((device) =>
-      [device.name, device.devId, device.localKey].some((field) =>
-        field.toLowerCase().includes(query)
-      )
-    );
-  }, [devices, search]);
-
   return (
-    <div className="page">
-      <main className="container">
-        <header className="header">
-          <div className="header__title">
-            <img
-              src="./favicon.svg"
-              alt=""
-              className="header__icon"
-              width={32}
-              height={32}
-              aria-hidden="true"
-            />
-            <h1>Tuya Key Extractor</h1>
-          </div>
-          <p className="subtitle">
-            Extract your Tuya Device IDs and Local Keys locally in your browser.
-          </p>
-        </header>
+    <div className="flex min-h-dvh flex-col bg-background text-foreground">
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-6 py-10">
+        <Header loadedFileName={loadedFileName} hasError={Boolean(error)} />
 
         <FileDropzone
           onFileLoaded={handleFileLoaded}
@@ -82,64 +55,16 @@ function App() {
         />
 
         {error && (
-          <div className="alert alert--error" role="alert">
-            {error}
-          </div>
+          <Alert variant="destructive" className="mt-4">
+            <AlertCircle />
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
 
-        {devices.length > 0 && (
-          <section className="results">
-            <div className="toolbar">
-              <input
-                type="search"
-                className="search-input"
-                placeholder="Search devices (Name, ID, Key)..."
-                aria-label="Search devices"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-              <div className="toolbar__actions">
-                <span className="device-count">
-                  {filteredDevices.length} / {devices.length} devices
-                </span>
-                <button
-                  type="button"
-                  className="btn btn--primary"
-                  disabled={filteredDevices.length === 0}
-                  onClick={() => downloadTxtFile(filteredDevices)}
-                >
-                  Export .txt
-                </button>
-                <button type="button" className="btn btn--secondary" onClick={handleReset}>
-                  Reset
-                </button>
-              </div>
-            </div>
-
-            <DeviceTable devices={filteredDevices} />
-          </section>
-        )}
+        {devices.length > 0 && <DeviceTable devices={devices} onReset={handleReset} />}
       </main>
 
-      <footer className="footer">
-        <span>Sebastian Espei</span>
-        <span aria-hidden="true">·</span>
-        <a
-          href="https://github.com/Skillkiller/TuyaKeyExtractor"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Source Code
-        </a>
-        <span aria-hidden="true">·</span>
-        <span title={__APP_LICENSE__}>GNU AGPL v3</span>
-        <span aria-hidden="true">·</span>
-        <code id="app-version">
-          {import.meta.env.DEV
-            ? `Dev (${__COMMIT_HASH__})`
-            : `v${__APP_VERSION__} (${__COMMIT_HASH__})`}
-        </code>
-      </footer>
+      <Footer />
     </div>
   );
 }

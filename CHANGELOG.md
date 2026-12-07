@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-07
+
+### Changed
+
+- Redesigned the web interface with shadcn/ui components and Tailwind CSS v4 while preserving zero external runtime dependencies and strict CSP (`default-src 'self'; connect-src 'none'`).
+- Expanded the initial dropzone across the main area with window-wide drag & drop support, and collapsed it into a compact bar once a file is loaded.
+- Replaced the static status badge in the header with a live file status indicator (`Waiting for file` / loaded filename).
+- Refactored UI layout into `Header`, `Footer`, and a self-contained `DeviceTable` component.
+
+### Added
+
+- Visual warning during drag when non-XML MIME metadata is detected on the dragged file.
+
 ## [1.1.0] - 2026-11-29
 
 ### Added
