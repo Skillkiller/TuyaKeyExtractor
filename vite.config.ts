@@ -1,7 +1,10 @@
 import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { defineConfig, type Plugin } from 'vite';
+import { pathToFileURL } from 'node:url';
+import { createElement, StrictMode, type ComponentType } from 'react';
+import { renderToString } from 'react-dom/server';
+import { build, defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import license from 'rollup-plugin-license';
@@ -48,12 +51,64 @@ function buildOnlyCspPlugin(): Plugin {
 }
 
 const pkgMeta = getPackageMeta();
+const sharedDefines = {
+  __APP_VERSION__: JSON.stringify(pkgMeta.version),
+  __APP_LICENSE__: JSON.stringify(pkgMeta.license),
+  __COMMIT_HASH__: JSON.stringify(getCommitHash()),
+};
+
+function prerenderPlugin(): Plugin {
+  return {
+    name: 'prerender-root',
+    apply: 'build',
+    async closeBundle() {
+      const distDir = path.join(import.meta.dirname, 'dist');
+      const indexHtmlPath = path.join(distDir, 'index.html');
+      const ssrOutDir = path.join(import.meta.dirname, 'node_modules', '.vite-ssr-prerender');
+
+      try {
+        await build({
+          configFile: false,
+          logLevel: 'silent',
+          plugins: [react()],
+          define: sharedDefines,
+          build: {
+            ssr: path.join(import.meta.dirname, 'src', 'App.tsx'),
+            outDir: ssrOutDir,
+            emptyOutDir: true,
+            rollupOptions: {
+              output: {
+                format: 'es',
+                entryFileNames: 'app.mjs',
+              },
+            },
+          },
+        });
+
+        const ssrModuleUrl = `${pathToFileURL(path.join(ssrOutDir, 'app.mjs')).href}?t=${Date.now()}`;
+        const { default: App } = (await import(ssrModuleUrl)) as { default: ComponentType };
+        const renderedHtml = renderToString(
+          createElement(StrictMode, null, createElement(App))
+        );
+
+        const html = readFileSync(indexHtmlPath, 'utf-8');
+        if (!html.includes('<div id="root"></div>')) {
+          throw new Error('Failed to prerender: <div id="root"></div> not found in dist/index.html.');
+        }
+        writeFileSync(indexHtmlPath, html.replace('<div id="root"></div>', `<div id="root">${renderedHtml}</div>`));
+      } finally {
+        rmSync(ssrOutDir, { recursive: true, force: true });
+      }
+    },
+  };
+}
 
 export default defineConfig({
   plugins: [
     tailwindcss(),
     react(),
     buildOnlyCspPlugin(),
+    prerenderPlugin(),
     {
       ...license({
         thirdParty: {
@@ -65,9 +120,5 @@ export default defineConfig({
   ],
   // Relative paths so both custom domains and subpath self-hosting work
   base: './',
-  define: {
-    __APP_VERSION__: JSON.stringify(pkgMeta.version),
-    __APP_LICENSE__: JSON.stringify(pkgMeta.license),
-    __COMMIT_HASH__: JSON.stringify(getCommitHash()),
-  },
+  define: sharedDefines,
 });
