@@ -1,4 +1,6 @@
 import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { FileCode2, Upload } from 'lucide-react';
+import { cn } from '../lib/utils';
 
 interface FileDropzoneProps {
   onFileLoaded: (fileName: string, content: string) => void;
@@ -33,7 +35,11 @@ export function FileDropzone({ onFileLoaded, onFileError, loadedFileName }: File
 
   return (
     <div
-      className={`dropzone ${isDragging ? 'dropzone--active' : ''}`}
+      className={cn(
+        'dropzone group flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed bg-card px-6 py-10 text-center shadow-xs transition-colors',
+        'hover:border-foreground/30 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+        isDragging && 'border-foreground/50 bg-muted/60'
+      )}
       onDragOver={(e) => {
         e.preventDefault();
         setIsDragging(true);
@@ -61,22 +67,25 @@ export function FileDropzone({ onFileLoaded, onFileError, loadedFileName }: File
         onChange={handleChange}
         hidden
       />
-      <div className="dropzone__icon" aria-hidden="true">
-        📄
+      <div
+        className="mb-3 flex size-10 items-center justify-center rounded-lg border bg-muted/50 text-muted-foreground transition-colors group-hover:text-foreground"
+        aria-hidden="true"
+      >
+        {loadedFileName ? <FileCode2 className="size-5" /> : <Upload className="size-5" />}
       </div>
-      <p className="dropzone__title">
+      <p className="text-sm font-normal text-foreground">
         {loadedFileName ? (
           <>
-            Loaded file: <strong>{loadedFileName}</strong>
+            Loaded file: <span className="font-medium">{loadedFileName}</span>
           </>
         ) : (
           <>
-            Drop <strong>preferences.xml</strong> here or click to browse
+            Drop <span className="font-medium">preferences.xml</span> here or click to browse
           </>
         )}
       </p>
-      <p className="dropzone__hint">
-        100% local processing in your browser — no data ever leaves your PC.
+      <p className="mt-1 text-xs text-muted-foreground">
+        Processed in your browser with zero network requests
       </p>
     </div>
   );

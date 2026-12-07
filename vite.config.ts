@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import license from 'rollup-plugin-license';
 
 function getPackageMeta(): { version: string; license: string } {
@@ -50,6 +51,7 @@ const pkgMeta = getPackageMeta();
 
 export default defineConfig({
   plugins: [
+    tailwindcss(),
     react(),
     buildOnlyCspPlugin(),
     {

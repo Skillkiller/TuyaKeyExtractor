@@ -73,7 +73,7 @@ test('extracts devices locally, copies keys without layout shift, filters, and e
   }
 
   // Filter devices
-  const searchInput = page.getByPlaceholder('Search devices (Name, ID, Key)...');
+  const searchInput = page.getByPlaceholder('Search');
   await searchInput.fill('Smart Plug');
   await expect(page.getByText('1 / 3 devices')).toBeVisible();
   await searchInput.fill('');
@@ -156,7 +156,7 @@ test('handles many devices (50), filters, keeps footer below table, and exports 
   expect(footerBox!.y).toBeGreaterThanOrEqual((tableBox?.y ?? 0) + (tableBox?.height ?? 0));
 
   // Filter down to a single device
-  const searchInput = page.getByPlaceholder('Search devices (Name, ID, Key)...');
+  const searchInput = page.getByPlaceholder('Search');
   await searchInput.fill('Smart Device 42');
   await expect(page.getByText('1 / 50 devices')).toBeVisible();
   await expect(page.locator('tbody tr')).toHaveCount(1);
@@ -228,7 +228,7 @@ test('filters by Device ID or Local Key and exports only filtered devices', asyn
   await page.goto('/');
   await page.locator('input[type="file"]').setInputFiles(SAMPLE_FIXTURE);
 
-  const searchInput = page.getByPlaceholder('Search devices (Name, ID, Key)...');
+  const searchInput = page.getByPlaceholder('Search');
   await searchInput.fill('bf2b3c4d5e6f7a8b9c02d3');
   await expect(page.getByText('1 / 3 devices')).toBeVisible();
   await expect(page.getByText('Desk Smart Plug')).toBeVisible();

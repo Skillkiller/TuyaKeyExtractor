@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { cn } from '../lib/utils';
 import type { TuyaDevice } from '../utils/tuyaParser';
+import { Button } from './ui/button';
+import { Card } from './ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 
 interface DeviceTableProps {
   devices: TuyaDevice[];
@@ -34,62 +38,82 @@ export function DeviceTable({ devices }: DeviceTableProps) {
   };
 
   if (devices.length === 0) {
-    return <p className="empty-state">No matching devices found.</p>;
+    return (
+      <Card className="py-10 text-center">
+        <p className="text-sm text-muted-foreground">No matching devices found</p>
+      </Card>
+    );
   }
 
   return (
-    <div className="table-wrapper">
-      <table className="device-table">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Device ID</th>
-            <th>Local Key</th>
-          </tr>
-        </thead>
-        <tbody>
+    <Card className="overflow-hidden py-0">
+      <Table>
+        <TableHeader>
+          <TableRow className="bg-muted/40 hover:bg-muted/40">
+            <TableHead>Name</TableHead>
+            <TableHead>Device ID</TableHead>
+            <TableHead>Local Key</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {devices.map((device) => {
             const devCopyKey = `${device.devId}:devId`;
             const keyCopyKey = `${device.devId}:localKey`;
+            const isDevCopied = copiedId === devCopyKey;
+            const isKeyCopied = copiedId === keyCopyKey;
 
             return (
-              <tr key={device.devId}>
-                <td>
-                  <div className="device-name">{device.name}</div>
-                </td>
-                <td>
-                  <div className="code-cell">
-                    <code>{device.devId}</code>
-                    <button
+              <TableRow key={device.devId}>
+                <TableCell className="font-medium text-foreground">{device.name}</TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    <code className="rounded-md border bg-muted/50 px-2 py-1 font-mono text-xs text-foreground">
+                      {device.devId}
+                    </code>
+                    <Button
                       type="button"
-                      className={`copy-btn ${copiedId === devCopyKey ? 'copy-btn--copied' : ''}`}
+                      variant="outline"
+                      size="xs"
+                      className={cn(
+                        'copy-btn min-w-[72px]',
+                        isDevCopied &&
+                          'copy-btn--copied border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-600 hover:text-white dark:border-emerald-600 dark:bg-emerald-600'
+                      )}
                       onClick={() => void copyValue(devCopyKey, device.devId)}
                       title="Copy Device ID"
                       aria-label={`Copy Device ID for ${device.name}`}
                     >
-                      {copiedId === devCopyKey ? 'Copied' : 'Copy'}
-                    </button>
+                      {isDevCopied ? 'Copied' : 'Copy'}
+                    </Button>
                   </div>
-                </td>
-                <td>
-                  <div className="code-cell">
-                    <code>{device.localKey}</code>
-                    <button
+                </TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    <code className="rounded-md border bg-muted/50 px-2 py-1 font-mono text-xs text-foreground">
+                      {device.localKey}
+                    </code>
+                    <Button
                       type="button"
-                      className={`copy-btn ${copiedId === keyCopyKey ? 'copy-btn--copied' : ''}`}
+                      variant="outline"
+                      size="xs"
+                      className={cn(
+                        'copy-btn min-w-[72px]',
+                        isKeyCopied &&
+                          'copy-btn--copied border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-600 hover:text-white dark:border-emerald-600 dark:bg-emerald-600'
+                      )}
                       onClick={() => void copyValue(keyCopyKey, device.localKey)}
                       title="Copy Local Key"
                       aria-label={`Copy Local Key for ${device.name}`}
                     >
-                      {copiedId === keyCopyKey ? 'Copied' : 'Copy'}
-                    </button>
+                      {isKeyCopied ? 'Copied' : 'Copy'}
+                    </Button>
                   </div>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             );
           })}
-        </tbody>
-      </table>
-    </div>
+        </TableBody>
+      </Table>
+    </Card>
   );
 }
